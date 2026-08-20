@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="이미지를 브라우저에서 픽셀아트로 변환하고 픽셀이 나타나는 과정을 감상하세요.">
+  <title>Pixel Bloom — 픽셀아트 애니메이터</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#main" aria-label="Pixel Bloom 홈">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span>PIXEL BLOOM</span>
+    </a>
+    <p>이미지 한 장이 픽셀로 피어나는 순간</p>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="page-title">
+      <p class="eyebrow">IMAGE → PIXEL → MOTION</p>
+      <h1 id="page-title">당신의 이미지를<br><em>픽셀로 피워보세요.</em></h1>
+      <p class="lede">파일은 어디에도 전송되지 않습니다. 브라우저 안에서 안전하게 변환하고, 완성되는 순간을 애니메이션으로 감상하세요.</p>
+    </section>
+
+    <section class="workspace" aria-label="픽셀아트 작업 공간">
+      <div class="source-column">
+        <div class="section-heading">
+          <span>01</span>
+          <div><h2>이미지 선택</h2><p>PNG · JPG · WEBP / 최대 15MB</p></div>
+        </div>
+
+        <div id="drop-zone" class="drop-zone" tabindex="0" role="button" aria-controls="file-input">
+          <input id="file-input" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+          <div id="empty-state" class="empty-state">
+            <span class="upload-icon" aria-hidden="true">↗</span>
+            <strong>이미지를 놓아주세요</strong>
+            <span>또는 클릭해서 파일 선택</span>
+          </div>
+          <img id="preview" alt="선택한 원본 이미지 미리보기" hidden>
+        </div>
+        <p id="file-info" class="file-info">아직 선택된 이미지가 없습니다.</p>
+
+        <form id="settings" class="settings" aria-labelledby="settings-title">
+          <div class="section-heading compact">
+            <span>02</span><div><h2 id="settings-title">픽셀 설정</h2></div>
+          </div>
+
+          <div class="control split">
+            <div>
+              <label for="crop-mode">캐릭터 영역</label>
+              <select id="crop-mode">
+                <option value="full">전체 이미지</option>
+                <option value="square">중앙 정사각형</option>
+                <option value="portrait">세로 3:4</option>
+              </select>
+            </div>
+            <div>
+              <label for="target-size">목표 해상도</label>
+              <select id="target-size">
+                <option value="16">16 × 16</option>
+                <option value="32">32 × 32</option>
+                <option value="48">48 × 48</option>
+                <option value="64">64 × 64</option>
+                <option value="96">96 × 96</option>
+                <option value="128" selected>128 × 128</option>
+              </select>
+            </div>
+          </div>
+          <div class="control">
+            <div class="label-row"><label for="crop-zoom">영역 확대</label><output id="crop-zoom-output" for="crop-zoom">100%</output></div>
+            <input id="crop-zoom" type="range" min="100" max="250" value="100" step="5">
+          </div>
+          <details class="advanced">
+            <summary>캐릭터 처리 옵션</summary>
+            <div class="control option-row">
+              <label for="remove-bg">배경 제거</label><input id="remove-bg" type="checkbox">
+            </div>
+            <div class="control">
+              <div class="label-row"><label for="bg-tolerance">배경 허용 범위</label><output id="bg-output" for="bg-tolerance">36</output></div>
+              <input id="bg-tolerance" type="range" min="0" max="140" value="36">
+              <small>이미지 네 모서리의 평균 색상을 배경으로 판단합니다.</small>
+            </div>
+            <div class="control split">
+              <div><label for="brightness">밝기</label><input id="brightness" type="range" min="-80" max="80" value="0"></div>
+              <div><label for="contrast">대비</label><input id="contrast" type="range" min="-80" max="80" value="0"></div>
+            </div>
+            <div class="control split">
+              <div>
+                <label for="palette-size">팔레트</label>
+                <select id="palette-size"><option value="8">8색</option><option value="16">16색</option><option value="24">24색</option><option value="32">32색</option><option value="48" selected>48색</option></select>
+              </div>
+              <div>
+                <label for="shadow-steps">명암 단계</label>
+                <select id="shadow-steps"><option value="0" selected>원본 유지</option><option value="3">3단계</option><option value="4">4단계</option><option value="5">5단계</option></select>
+              </div>
+            </div>
+            <div class="control split checks">
+              <label><input id="dither" type="checkbox"> 디더링</label>
+              <label><input id="outline" type="checkbox"> 외곽선</label>
+              <label><input id="cleanup" type="checkbox" checked> 노이즈 정리</label>
+              <label><input id="transparent" type="checkbox" checked> 투명 PNG</label>
+            </div>
+            <div class="control split">
+              <div>
+                <label for="align">캔버스 정렬</label>
+                <select id="align"><option value="center">가운데</option><option value="bottom" selected>하단 기준</option><option value="top">상단 기준</option></select>
+              </div>
+              <div>
+                <label for="order">표시 순서</label>
+                <select id="order"><option value="rows">차례대로</option><option value="random">무작위로</option><option value="center">중앙부터</option></select>
+              </div>
+            </div>
+          </details>
+          <div class="control split">
+            <div>
+              <label for="speed">속도</label>
+              <select id="speed">
+                <option value="0.6">느리게</option>
+                <option value="1" selected>보통</option>
+                <option value="2.2">빠르게</option>
+              </select>
+            </div>
+          </div>
+          <button id="convert" class="primary" type="submit" disabled>게임 캐릭터 만들기 <span aria-hidden="true">→</span></button>
+        </form>
+      </div>
+
+      <div class="result-column">
+        <div class="section-heading light">
+          <span>03</span>
+          <div><h2>픽셀 스튜디오</h2><p id="status" aria-live="polite">이미지를 선택하면 이곳에 결과가 나타납니다.</p></div>
+        </div>
+
+        <div class="canvas-shell">
+          <canvas id="canvas" width="800" height="600" role="img" aria-label="픽셀아트 변환 결과"></canvas>
+          <div id="canvas-empty" class="canvas-empty" aria-hidden="true">
+            <span class="ghost-grid"></span>
+            <p>YOUR PIXEL ART<br>WILL BLOOM HERE</p>
+          </div>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-copy"><span>진행률</span><strong id="progress-text">0%</strong></div>
+          <progress id="progress" max="100" value="0">0%</progress>
+        </div>
+
+        <div id="edit-tools" class="edit-tools" aria-label="수동 픽셀 보정">
+          <strong>픽셀 보정</strong>
+          <label><input type="radio" name="edit-tool" value="pencil" checked> 연필</label>
+          <label><input type="radio" name="edit-tool" value="eraser"> 지우개</label>
+          <label for="edit-color">색상</label><input id="edit-color" type="color" value="#161616">
+          <span>Canvas를 클릭하거나 드래그하세요.</span>
+        </div>
+
+        <div class="actions" aria-label="애니메이션 제어">
+          <button id="play" type="button" disabled><span aria-hidden="true">▶</span> 재생</button>
+          <button id="pause" type="button" disabled><span aria-hidden="true">Ⅱ</span> 일시정지</button>
+          <button id="restart" type="button" disabled><span aria-hidden="true">↺</span> 다시</button>
+          <button id="download" class="download" type="button" disabled><span aria-hidden="true">↓</span> PNG 저장</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer><span>PIXEL BLOOM</span><p>모든 이미지 처리는 사용자의 브라우저 안에서 이루어집니다.</p></footer>
+  <script src="app.js"></script>
+</body>
+</html>
